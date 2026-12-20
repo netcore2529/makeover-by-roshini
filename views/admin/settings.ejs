@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<%
+  const hasImages = def.groups.some((g) => g.fields.some((f) => f.type === 'image'));
+  const action = `/admin/settings/${sectionKey}${hasImages ? `?_csrf=${csrfToken}` : ''}`;
+%>
+<p class="muted lead"><%= def.intro %></p>
+<form class="card form" method="post" action="<%= action %>" <%- hasImages ? 'enctype="multipart/form-data"' : '' %>>
+  <% if (!hasImages) { %><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% } %>
+  <% def.groups.forEach((g) => { %>
+    <fieldset>
+      <legend><%= g.heading %></legend>
+      <div class="fields">
+      <% g.fields.forEach((f) => { const val = values[f.key] === undefined ? '' : values[f.key]; %>
+        <div class="field <%= errors[f.key] ? 'has-error' : '' %> <%= (f.type === 'textarea' || f.type === 'image') ? 'full' : '' %>">
+          <% if (f.type === 'checkbox') { %>
+            <label class="check"><input type="hidden" name="<%= f.key %>" value="0"><input type="checkbox" name="<%= f.key %>" value="1" <%= val === '1' ? 'checked' : '' %>> <%= f.label %></label>
+          <% } else { %>
+            <label for="f-<%= f.key %>"><%= f.label %><%= f.required ? ' *' : '' %></label>
+            <% if (f.type === 'textarea') { %>
+              <textarea id="f-<%= f.key %>" name="<%= f.key %>" rows="<%= (f.max || 0) > 700 ? 5 : 3 %>" maxlength="<%= f.max || 500 %>"><%= val %></textarea>
+            <% } else if (f.type === 'image') { %>
+              <div class="img-edit">
+                <% if (val) { %><img src="<%= val %>" alt="Current <%= f.label %>"><% } else { %><div class="img-none">No image yet</div><% } %>
+                <div>
+                  <input id="f-<%= f.key %>" type="file" name="<%= f.key %>" accept="image/jpeg,image/png,image/webp">
+                  <% if (val && val !== f.def) { %><label class="check"><input type="checkbox" name="remove_<%= f.key %>" value="1"> Remove this image<%= f.def ? ' (use the original)' : '' %></label><% } %>
+                </div>
+              </div>
+            <% } else { %>
+              <input id="f-<%= f.key %>" name="<%= f.key %>" type="<%= f.type === 'tel' ? 'tel' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text' %>" value="<%= val %>" maxlength="<%= f.max || 500 %>" <%= f.required ? 'required' : '' %>>
+            <% } %>
+            <% if (f.help) { %><small class="muted"><%= f.help %></small><% } %>
+            <% if (errors[f.key]) { %><small class="err"><%= errors[f.key] %></small><% } %>
+          <% } %>
+        </div>
+      <% }) %>
+      </div>
+    </fieldset>
+  <% }) %>
+  <div class="actions"><button class="btn" type="submit">Save changes</button>
+    <% if (sectionKey === 'chatbot') { %><a class="btn btn-ghost" href="/admin/faqs">Manage chatbot FAQs</a><% } %></div>
+</form>
+<%- include('partials/foot') %>

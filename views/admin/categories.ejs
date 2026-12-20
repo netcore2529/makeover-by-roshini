@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<p class="muted lead">Categories group your photos and become the filter buttons on the Gallery page (a button only shows once it has photos).</p>
+<section class="card form">
+  <h2>Add category</h2>
+  <form method="post" action="/admin/categories" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="text" name="name" maxlength="60" placeholder="e.g. Engagement Makeup" required>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</section>
+<section class="card mt">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Photos</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% categories.forEach((c, idx) => { %>
+      <tr>
+        <td><form method="post" action="/admin/categories/<%= c.id %>" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="text" name="name" value="<%= c.name %>" maxlength="60" required><button class="btn btn-sm" type="submit">Rename</button></form></td>
+        <td><a href="/admin/photos?category=<%= c.id %>"><%= c.total %></a></td>
+        <td class="row-actions">
+          <form method="post" action="/admin/categories/<%= c.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="up"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === 0 ? 'disabled' : '' %>>&uarr;</button></form>
+          <form method="post" action="/admin/categories/<%= c.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="down"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === categories.length - 1 ? 'disabled' : '' %>>&darr;</button></form>
+          <form method="post" action="/admin/categories/<%= c.id %>/delete" data-confirm="Delete this category? Its photos are kept as Uncategorised."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('partials/foot') %>

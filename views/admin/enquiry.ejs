@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<p><a href="/admin/enquiries">&larr; All enquiries</a></p>
+<div class="two-col">
+  <section class="card">
+    <h2><%= e.name %> <span class="badge s-<%= e.status.toLowerCase() %>"><%= e.status %></span></h2>
+    <dl class="details">
+      <dt>Reference</dt><dd><%= e.ref %></dd>
+      <dt>Received</dt><dd><%= util.formatDateTime(e.created_at) %></dd>
+      <dt>Mobile number</dt><dd><a href="tel:<%= e.phone %>"><%= e.phone %></a></dd>
+      <dt>Email</dt><dd><a href="mailto:<%= e.email %>"><%= e.email %></a></dd>
+      <dt>Event name</dt><dd><%= e.event_name %></dd>
+      <dt>Event type / service</dt><dd><%= e.event_type %><% if (e.event_type_other) { %> - <%= e.event_type_other %><% } %></dd>
+      <dt>Event date</dt><dd><%= util.formatDate(e.event_date) %></dd>
+      <dt>Event time</dt><dd><%= util.formatTime(e.event_time) %></dd>
+      <dt>Customer location</dt><dd><%= e.location %></dd>
+      <dt>Additional details</dt><dd><%= e.message || '-' %></dd>
+      <dt>Owner email</dt><dd><%= e.owner_email_status.replace('_', ' ') %></dd>
+      <dt>Customer email</dt><dd><%= e.customer_email_status.replace('_', ' ') %></dd>
+    </dl>
+    <div class="actions">
+      <a class="btn btn-sm" href="tel:<%= e.phone %>">Call</a>
+      <% if (waHref) { %><a class="btn btn-sm" href="<%= waHref %>?text=<%= encodeURIComponent('Hi ' + e.name + ', this is ' + site.site_name + ' regarding your enquiry (' + e.ref + ').') %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+      <a class="btn btn-sm" href="mailto:<%= e.email %>?subject=<%= encodeURIComponent('Your enquiry - ' + site.site_name) %>">Email</a>
+    </div>
+  </section>
+  <div class="stack">
+    <section class="card form">
+      <h2>Update status</h2>
+      <form method="post" action="/admin/enquiries/<%= e.id %>/status">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="status">Status</label>
+          <select id="status" name="status"><% statuses.forEach((s) => { %><option <%= e.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+        <div class="field"><label for="note">Private note (only admins see this)</label><textarea id="note" name="note" rows="4" maxlength="1000"><%= e.admin_note %></textarea></div>
+        <div class="actions"><button class="btn" type="submit">Save</button></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Delete</h2>
+      <form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry permanently?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger" type="submit">Delete this enquiry</button></form>
+    </section>
+  </div>
+</div>
+<%- include('partials/foot') %>

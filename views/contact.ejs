@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<section class="page-hero">
+  <div class="container center">
+    <p class="script">Get in touch</p>
+    <h1>Contact Us</h1>
+    <p class="lead">Call, message or visit us - we would love to hear about your occasion.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <%- include('partials/contact-cards') %>
+    <div class="contact-extra">
+      <% if (site.address || site.business_hours) { %>
+      <div class="card reveal">
+        <% if (site.address) { %><h3><%- icon('pin', 20) %> Our Location</h3><p><%= site.address %></p><% } %>
+        <% if (site.business_hours) { %><h3><%- icon('clock', 20) %> Working Hours</h3><p><%= site.business_hours %></p><% } %>
+        <% if (site.mapsHref) { %><a class="btn btn-outline btn-sm" href="<%= site.mapsHref %>" target="_blank" rel="noopener">Open in Google Maps</a><% } %>
+      </div>
+      <% } %>
+      <% if (site.mapsEmbed) { %>
+      <div class="map reveal"><iframe src="<%= site.mapsEmbed %>" title="Map showing <%= site.site_name %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      <% } %>
+    </div>
+    <div class="center more reveal">
+      <a class="btn btn-primary" href="/enquiry#book">Book Your Appointment</a>
+      <% if (site.reviewHref) { %><a class="btn btn-outline" href="<%= site.reviewHref %>" target="_blank" rel="noopener">Write a Review</a><% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

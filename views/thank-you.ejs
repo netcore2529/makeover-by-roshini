@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="section thanks">
+  <div class="container narrow center">
+    <div class="thanks-card card reveal in">
+      <span class="thanks-icon"><%- icon('check', 38) %></span>
+      <h1><%= site.thank_you_title %></h1>
+      <% util.paragraphs(site.thank_you_text).forEach((p) => { %><p class="lead"><%= p %></p><% }) %>
+      <p class="ref">Your reference number: <strong><%= ref %></strong></p>
+      <p class="script big"><%= site.thank_you_tagline %></p>
+      <div class="btn-row center-row">
+        <a class="btn btn-primary" href="/">Back to Home</a>
+        <a class="btn btn-outline" href="/gallery">Explore Our Work</a>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

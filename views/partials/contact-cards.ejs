@@ -1,0 +1,26 @@
+<div class="contact-grid">
+  <% if (site.instagramHref) { %>
+  <a class="contact-card reveal" href="<%= site.instagramHref %>" target="_blank" rel="noopener">
+    <span class="ci"><%- icon('instagram', 28) %></span><strong>Instagram</strong><span>@<%= site.instagramHandle || 'instagram' %></span>
+  </a><% } %>
+  <% if (site.whatsappHref) { %>
+  <a class="contact-card reveal" href="<%= site.whatsappHref %>?text=<%= encodeURIComponent('Hi ' + site.site_name + ', I would like to know more about your services.') %>" target="_blank" rel="noopener">
+    <span class="ci"><%- icon('whatsapp', 28) %></span><strong>WhatsApp</strong><span><%= site.whatsappDisplay %></span>
+  </a><% } %>
+  <% if (site.phoneHref) { %>
+  <a class="contact-card reveal" href="<%= site.phoneHref %>">
+    <span class="ci"><%- icon('phone', 28) %></span><strong>Call Us</strong><span><%= site.phoneDisplay %></span>
+  </a><% } %>
+  <% if (site.mailHref) { %>
+  <a class="contact-card reveal" href="<%= site.mailHref %>">
+    <span class="ci"><%- icon('mail', 28) %></span><strong>Email</strong><span><%- util.escapeHtml(site.email).replace('@', '<wbr>@') %></span>
+  </a><% } %>
+  <% if (site.mapsHref) { %>
+  <a class="contact-card reveal" href="<%= site.mapsHref %>" target="_blank" rel="noopener">
+    <span class="ci"><%- icon('pin', 28) %></span><strong>Location</strong><span><%= site.address || 'Open in Google Maps' %></span>
+  </a><% } %>
+  <% if (site.reviewHref) { %>
+  <a class="contact-card reveal" href="<%= site.reviewHref %>" target="_blank" rel="noopener">
+    <span class="ci"><%- icon('star', 28) %></span><strong>Google Reviews</strong><span>Write a Review</span>
+  </a><% } %>
+</div>

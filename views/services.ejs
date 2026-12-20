@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="page-hero">
+  <div class="container center">
+    <p class="script">What we offer</p>
+    <h1>Our Services</h1>
+    <p class="lead">Every look is planned around you - your outfit, skin tone and the occasion.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <% if (!services.length) { %><p class="center">Services will be listed here soon.</p><% } %>
+    <div class="grid cards-3">
+      <% services.forEach((s) => { %><%- include('partials/service-card', { s }) %><% }) %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

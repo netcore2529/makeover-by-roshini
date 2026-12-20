@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<p class="muted lead">Services appear on the Services page, home page, footer, the enquiry form dropdown and the chatbot. The order here is the order visitors see.</p>
+<p><a class="btn" href="/admin/services/new">+ Add new service</a></p>
+<section class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Status</th><th>Price shown</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% services.forEach((s, idx) => { %>
+      <tr>
+        <td class="svc"><% if (s.image) { %><img src="<%= s.image %>" alt=""><% } else { %><span class="svc-ph"></span><% } %>
+          <div><strong><%= s.name %></strong><% if (s.is_other) { %> <small class="muted">(catch-all "Others")</small><% } %><br><small class="muted"><%= s.description.slice(0, 80) %><%= s.description.length > 80 ? '...' : '' %></small></div></td>
+        <td><form method="post" action="/admin/services/<%= s.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="badge <%= s.active ? 's-confirmed' : 's-cancelled' %> btn-badge" type="submit"><%= s.active ? 'Visible' : 'Hidden' %></button></form></td>
+        <td><%= s.price_text || '-' %></td>
+        <td class="row-actions">
+          <a class="btn btn-sm" href="/admin/services/<%= s.id %>">Edit</a>
+          <form method="post" action="/admin/services/<%= s.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="up"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === 0 ? 'disabled' : '' %> aria-label="Move up">&uarr;</button></form>
+          <form method="post" action="/admin/services/<%= s.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="down"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === services.length - 1 ? 'disabled' : '' %> aria-label="Move down">&darr;</button></form>
+          <form method="post" action="/admin/services/<%= s.id %>/delete" data-confirm="Delete the service &quot;<%= s.name %>&quot;?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('partials/foot') %>

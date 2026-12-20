@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<% const back = '/admin/photos' + (activeCategory ? '?category=' + activeCategory : ''); %>
+<section class="card form">
+  <h2>Upload photos</h2>
+  <p class="muted">Choose one or many photos at once (JPG, JPEG, PNG or WEBP, up to 8 MB each, 20 at a time). They appear on the website straight away.</p>
+  <form method="post" action="/admin/photos/upload?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+    <div class="fields">
+      <div class="field full"><label for="photos">Photos *</label><input id="photos" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></div>
+      <div class="field"><label for="up-cat">Category</label>
+        <select id="up-cat" name="category_id"><option value="">Uncategorised</option><% categories.forEach((c) => { %><option value="<%= c.id %>" <%= String(c.id) === String(activeCategory) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+      <div class="field"><label for="up-title">Title <span class="muted">(only used when uploading a single photo)</span></label><input id="up-title" type="text" name="title" maxlength="120"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="featured" value="1"> Show on the home page (featured)</label>
+    <div class="actions"><button class="btn" type="submit">Upload</button></div>
+  </form>
+</section>
+
+<div class="filters mt">
+  <a class="pill <%= !activeCategory ? 'on' : '' %>" href="/admin/photos">All (<%= total %>)</a>
+  <% categories.forEach((c) => { %><a class="pill <%= String(c.id) === String(activeCategory) ? 'on' : '' %>" href="/admin/photos?category=<%= c.id %>"><%= c.name %></a><% }) %>
+  <a class="pill <%= activeCategory === 'none' ? 'on' : '' %>" href="/admin/photos?category=none">Uncategorised</a>
+</div>
+
+<% if (!photos.length) { %><p class="muted">No photos here yet.</p><% } %>
+<div class="photo-admin">
+<% photos.forEach((p, idx) => { %>
+  <article class="card pcard">
+    <a href="/uploads/<%= p.filename %>" target="_blank" rel="noopener"><img src="/uploads/<%= p.thumb %>" alt="<%= p.title || 'Photo' %>" loading="lazy"></a>
+    <form method="post" action="/admin/photos/<%= p.id %>" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>">
+      <div class="field"><label>Title</label><input type="text" name="title" value="<%= p.title %>" maxlength="120"></div>
+      <div class="field"><label>Description</label><textarea name="description" rows="2" maxlength="500"><%= p.description %></textarea></div>
+      <div class="field"><label>Category</label>
+        <select name="category_id"><option value="">Uncategorised</option><% categories.forEach((c) => { %><option value="<%= c.id %>" <%= p.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+      <label class="check"><input type="checkbox" name="featured" value="1" <%= p.featured ? 'checked' : '' %>> Show on home page</label>
+      <button class="btn btn-sm" type="submit">Save</button>
+    </form>
+    <div class="row-actions">
+      <form method="post" action="/admin/photos/<%= p.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="up"><input type="hidden" name="category" value="<%= activeCategory %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === 0 ? 'disabled' : '' %> aria-label="Move earlier">&larr;</button></form>
+      <form method="post" action="/admin/photos/<%= p.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="down"><input type="hidden" name="category" value="<%= activeCategory %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-ghost btn-sm" type="submit" <%= idx === photos.length - 1 ? 'disabled' : '' %> aria-label="Move later">&rarr;</button></form>
+      <form method="post" action="/admin/photos/<%= p.id %>/delete" data-confirm="Delete this photo permanently?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="<%= back %>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+    </div>
+  </article>
+<% }) %>
+</div>
+<%- include('partials/foot') %>

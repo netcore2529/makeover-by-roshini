@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<div class="stats">
+  <a class="stat" href="/admin/enquiries?status=Pending"><strong><%= stats.pending %></strong><span>New / Pending enquiries</span></a>
+  <a class="stat" href="/admin/enquiries?status=Confirmed"><strong><%= stats.confirmed %></strong><span>Confirmed</span></a>
+  <a class="stat" href="/admin/enquiries"><strong><%= stats.total %></strong><span>Total enquiries</span></a>
+  <a class="stat" href="/admin/photos"><strong><%= stats.photos %></strong><span>Gallery photos</span></a>
+  <a class="stat" href="/admin/services"><strong><%= stats.services %></strong><span>Active services</span></a>
+  <a class="stat" href="/admin/testimonials"><strong><%= stats.testimonials %></strong><span>Testimonials</span></a>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Latest enquiries</h2>
+    <% if (!latest.length) { %><p class="muted">No enquiries yet. They will appear here when customers submit the booking form.</p><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Customer</th><th>Event</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <% latest.forEach((e) => { %><tr>
+          <td><a href="/admin/enquiries/<%= e.id %>"><strong><%= e.name %></strong></a><br><small class="muted"><%= e.phone %></small></td>
+          <td><%= e.event_type %><br><small class="muted"><%= e.event_name %></small></td>
+          <td><%= util.formatDate(e.event_date) %><br><small class="muted"><%= util.formatTime(e.event_time) %></small></td>
+          <td><span class="badge s-<%= e.status.toLowerCase() %>"><%= e.status %></span></td>
+        </tr><% }) %>
+      </tbody>
+    </table></div>
+    <p><a href="/admin/enquiries">View all enquiries &rarr;</a></p>
+    <% } %>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2>System status</h2>
+      <ul class="status">
+        <li><span class="dot <%= smtpOk ? 'ok' : 'warn' %>"></span> Email notifications: <strong><%= smtpOk ? 'Configured' : 'Not configured' %></strong></li>
+        <li><span class="dot ok"></span> AI chatbot: <strong><%= aiOn ? 'AI mode (Claude)' : 'Built-in answers (no AI key)' %></strong></li>
+        <li><span class="dot <%= site.chatbot_enabled === '1' ? 'ok' : 'warn' %>"></span> Chatbot on website: <strong><%= site.chatbot_enabled === '1' ? 'Visible' : 'Hidden' %></strong></li>
+      </ul>
+      <% if (can('content')) { %>
+      <form method="post" action="/admin/test-email"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit">Send a test email to <%= site.notifyEmail %></button></form>
+      <% } %>
+    </section>
+    <% if (todo.length) { %>
+    <section class="card">
+      <h2>Finish setting up</h2>
+      <ul class="todo">
+        <% todo.forEach((t) => { %><li><%= t.text %> <% if (t.link) { %><a href="<%= t.link %>">Fix</a><% } else if (t.help) { %><small class="muted"><%= t.help %></small><% } %></li><% }) %>
+      </ul>
+    </section>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/foot') %>

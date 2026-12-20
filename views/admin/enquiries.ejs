@@ -1,0 +1,45 @@
+<%- include('partials/head') %>
+<form class="card filter-bar" method="get" action="/admin/enquiries">
+  <input type="search" name="q" value="<%= query.q %>" placeholder="Search name, phone, email, event, location...">
+  <select name="status"><option value="">All statuses</option><% statuses.forEach((s) => { %><option <%= query.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+  <label class="inline">Event from <input type="date" name="from" value="<%= query.from %>"></label>
+  <label class="inline">to <input type="date" name="to" value="<%= query.to %>"></label>
+  <button class="btn btn-sm" type="submit">Filter</button>
+  <a class="btn btn-ghost btn-sm" href="/admin/enquiries">Reset</a>
+  <a class="btn btn-ghost btn-sm" href="/admin/enquiries/export.csv<%= qs ? '?' + qs : '' %>">Export to Excel / CSV</a>
+</form>
+<p class="muted"><%= total %> enquir<%= total === 1 ? 'y' : 'ies' %> found.</p>
+<section class="card">
+  <% if (!rows.length) { %><p class="muted">No enquiries to show.</p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Received</th><th>Customer</th><th>Event</th><th>Event date &amp; time</th><th>Location</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach((e) => { %>
+      <tr>
+        <td><small><%= util.formatDateTime(e.created_at) %></small><br><small class="muted"><%= e.ref %></small></td>
+        <td><a href="/admin/enquiries/<%= e.id %>"><strong><%= e.name %></strong></a><br><small><a href="tel:<%= e.phone %>"><%= e.phone %></a></small><br><small class="muted"><%= e.email %></small></td>
+        <td><%= e.event_type %><% if (e.event_type_other) { %> <small class="muted">(<%= e.event_type_other %>)</small><% } %><br><small class="muted"><%= e.event_name %></small></td>
+        <td><%= util.formatDate(e.event_date) %><br><small class="muted"><%= util.formatTime(e.event_time) %></small></td>
+        <td><%= e.location %></td>
+        <td>
+          <form method="post" action="/admin/enquiries/<%= e.id %>/status">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="/admin/enquiries<%= qs ? '?' + qs : '' %>">
+            <select name="status" class="status-select s-<%= e.status.toLowerCase() %>" data-autosubmit aria-label="Status"><% statuses.forEach((s) => { %><option <%= e.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+            <noscript><button class="btn btn-sm" type="submit">Set</button></noscript>
+          </form>
+        </td>
+        <td><a class="btn btn-ghost btn-sm" href="/admin/enquiries/<%= e.id %>">Open</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (pages > 1) { %>
+  <nav class="pager">
+    <% if (page > 1) { %><a class="btn btn-ghost btn-sm" href="/admin/enquiries?<%= qs ? qs + '&' : '' %>page=<%= page - 1 %>">&larr; Newer</a><% } %>
+    <span>Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a class="btn btn-ghost btn-sm" href="/admin/enquiries?<%= qs ? qs + '&' : '' %>page=<%= page + 1 %>">Older &rarr;</a><% } %>
+  </nav>
+  <% } %>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

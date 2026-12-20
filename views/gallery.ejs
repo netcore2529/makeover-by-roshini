@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<section class="page-hero">
+  <div class="container center">
+    <p class="script">Portfolio</p>
+    <h1>Gallery</h1>
+    <p class="lead">A glimpse of the looks we have created.</p>
+  </div>
+</section>
+<section class="section" id="gallery">
+  <div class="container">
+    <% if (!photos.length) { %>
+      <p class="center lead">Our gallery is being updated - please check back soon.</p>
+      <p class="center more"><a class="btn btn-primary" href="/enquiry#book">Book Your Appointment</a></p>
+    <% } else { %>
+    <div class="filters" role="group" aria-label="Filter photos by category">
+      <button type="button" class="chip <%= active ? '' : 'on' %>" data-filter="all">All <span><%= photos.length %></span></button>
+      <% categories.forEach((c) => { %><button type="button" class="chip <%= active === c.slug ? 'on' : '' %>" data-filter="<%= c.slug %>"><%= c.name %> <span><%= c.total %></span></button><% }) %>
+    </div>
+    <div class="photo-grid" id="photo-grid">
+      <% photos.forEach((p) => { %>
+        <a class="photo js-lightbox" href="/uploads/<%= p.filename %>" data-cat="<%= p.category_slug || 'other' %>" data-title="<%= p.title %>" data-desc="<%= p.description %>" data-group="gallery">
+          <img src="/uploads/<%= p.thumb %>" alt="<%= p.title || p.category || 'Makeup work' %>" loading="lazy">
+          <span class="photo-cap"><%= p.title || p.category %></span>
+        </a>
+      <% }) %>
+    </div>
+    <p class="center more" id="gallery-empty" hidden>No photos in this category yet.</p>
+    <% } %>
+  </div>
+</section>
+<script src="/js/gallery.js" defer></script>
+<%- include('partials/footer') %>

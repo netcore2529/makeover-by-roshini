@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<% const mine = new Set(String(u.permissions || '').split(',')); const self = !isNew && u.id === user.id; %>
+<% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+<form class="card form" method="post" action="<%= isNew ? '/admin/users' : '/admin/users/' + u.id %>" data-role-form data-presets='<%= JSON.stringify(Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, r.permissions]))) %>'>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="fields">
+    <div class="field"><label for="name">Full name *</label><input id="name" name="name" type="text" required maxlength="80" value="<%= u.name %>"></div>
+    <div class="field"><label for="email">Email (used to log in) *</label><input id="email" name="email" type="email" required maxlength="150" value="<%= u.email %>"></div>
+    <div class="field full"><label for="password"><%= isNew ? 'Password *' : 'New password (leave blank to keep the current one)' %></label>
+      <input id="password" name="password" type="password" autocomplete="new-password" <%= isNew ? 'required' : '' %> minlength="10" maxlength="100">
+      <small class="muted">At least 10 characters with letters and numbers.</small></div>
+    <div class="field"><label for="role">Role</label>
+      <select id="role" name="role" <%= self ? 'disabled' : '' %>>
+        <% Object.entries(ROLES).forEach(([k, r]) => { if (k === 'owner' && user.role !== 'owner') return; %><option value="<%= k %>" <%= u.role === k ? 'selected' : '' %>><%= r.label %></option><% }) %>
+      </select>
+      <% if (self) { %><small class="muted">You cannot change your own role.</small><% } %></div>
+  </div>
+  <fieldset <%= self ? 'disabled' : '' %>>
+    <legend>What can this person manage?</legend>
+    <p class="muted small">Owners can always do everything. For other roles tick exactly what they may use.</p>
+    <% Object.entries(PERMISSIONS).forEach(([k, label]) => { if (k === 'users' && user.role !== 'owner') return; %>
+      <label class="check"><input type="checkbox" name="permissions" value="<%= k %>" <%= (u.role === 'owner' || mine.has(k)) ? 'checked' : '' %>> <%= label %></label>
+    <% }) %>
+  </fieldset>
+  <% if (!isNew && !self) { %><label class="check"><input type="checkbox" name="active" value="1" <%= u.active ? 'checked' : '' %>> Account is active (untick to block login)</label><% } %>
+  <div class="actions"><button class="btn" type="submit"><%= isNew ? 'Create user' : 'Save changes' %></button><a class="btn btn-ghost" href="/admin/users">Cancel</a></div>
+</form>
+<%- include('partials/foot') %>

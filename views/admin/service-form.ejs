@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<form class="card form" method="post" enctype="multipart/form-data" action="<%= isNew ? '/admin/services' : '/admin/services/' + service.id %>?_csrf=<%= csrfToken %>">
+  <div class="fields">
+    <div class="field full"><label for="name">Service name *</label><input id="name" name="name" type="text" required maxlength="80" value="<%= service.name %>"></div>
+    <div class="field full"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="600"><%= service.description %></textarea></div>
+    <div class="field full"><label for="price_text">Price to show (optional)</label><input id="price_text" name="price_text" type="text" maxlength="80" value="<%= service.price_text %>" placeholder="e.g. Starting from Rs. 5,000"><small class="muted">Shown on the service card and used by the chatbot. Leave blank if you prefer not to show prices.</small></div>
+    <div class="field full"><label for="image">Service image</label>
+      <div class="img-edit">
+        <% if (service.image) { %><img src="<%= service.image %>" alt="Current image"><% } else { %><div class="img-none">No image</div><% } %>
+        <div><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        <% if (service.image) { %><label class="check"><input type="checkbox" name="remove_image" value="1"> Remove current image</label><% } %></div>
+      </div>
+    </div>
+  </div>
+  <label class="check"><input type="checkbox" name="active" value="1" <%= service.active ? 'checked' : '' %>> Visible on the website</label>
+  <label class="check"><input type="checkbox" name="is_other" value="1" <%= service.is_other ? 'checked' : '' %>> This is the catch-all "Other services" card (its Book Now button selects "Others" in the form, and it is not listed separately in the dropdown)</label>
+  <div class="actions"><button class="btn" type="submit"><%= isNew ? 'Add service' : 'Save changes' %></button><a class="btn btn-ghost" href="/admin/services">Cancel</a></div>
+</form>
+<%- include('partials/foot') %>

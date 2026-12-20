@@ -1,0 +1,102 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text reveal">
+      <p class="eyebrow"><%= site.tagline %></p>
+      <h1><%= site.hero_headline %></h1>
+      <p class="lead"><%= site.hero_text %></p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/enquiry#book">Book Your Appointment</a>
+        <a class="btn btn-outline" href="/gallery">Explore Our Work</a>
+      </div>
+    </div>
+    <div class="hero-media reveal">
+      <img src="<%= site.hero_image %>" alt="<%= site.site_name %> - <%= site.tagline %>" fetchpriority="high">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow center reveal">
+    <p class="script">Hello, beautiful</p>
+    <h2><%= site.home_intro_title %></h2>
+    <% util.paragraphs(site.home_intro_text).forEach((p) => { %><p class="lead"><%= p %></p><% }) %>
+  </div>
+</section>
+
+<% if (offers.length) { %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal"><p class="script">Special Offers</p><h2>Offers &amp; Announcements</h2></div>
+    <div class="grid cards-3">
+      <% offers.forEach((o) => { %>
+        <article class="card offer reveal"><%- icon('sparkle', 28) %><h3><%= o.title %></h3><p><%= o.description %></p></article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><p class="script">What we do</p><h2>Featured Services</h2></div>
+    <div class="grid cards-3">
+      <% services.forEach((s) => { %><%- include('partials/service-card', { s }) %><% }) %>
+    </div>
+    <p class="center more reveal"><a class="btn btn-outline" href="/services">View All Services</a></p>
+  </div>
+</section>
+
+<% if (featured.length) { %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal"><p class="script">Our Work</p><h2>Featured Looks</h2></div>
+    <div class="photo-grid">
+      <% featured.forEach((p, i) => { %>
+        <a class="photo reveal js-lightbox" href="/uploads/<%= p.filename %>" data-title="<%= p.title %>" data-desc="<%= p.description %>" data-group="featured">
+          <img src="/uploads/<%= p.thumb %>" alt="<%= p.title || p.category || 'Makeup work' %>" loading="lazy">
+          <span class="photo-cap"><%= p.title || p.category %></span>
+        </a>
+      <% }) %>
+    </div>
+    <p class="center more reveal"><a class="btn btn-primary" href="/gallery">Explore Our Work</a></p>
+  </div>
+</section>
+<% } %>
+
+<% if (testimonials.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><p class="script">Kind Words</p><h2>Happy Customers</h2></div>
+    <div class="grid cards-3">
+      <% testimonials.forEach((t) => { %>
+        <figure class="card quote reveal">
+          <div class="stars" aria-label="<%= t.rating %> out of 5 stars"><% for (let i = 0; i < t.rating; i++) { %><%- icon('star', 16) %><% } %></div>
+          <blockquote><%= t.message %></blockquote>
+          <figcaption><strong><%= t.name %></strong><% if (t.event) { %><span><%= t.event %></span><% } %></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+    <% if (site.reviewHref) { %><p class="center more reveal"><a class="btn btn-outline" href="<%= site.reviewHref %>" target="_blank" rel="noopener">Write a Review on Google</a></p><% } %>
+  </div>
+</section>
+<% } %>
+
+<section class="cta">
+  <div class="container center reveal">
+    <h2>Ready to look your best?</h2>
+    <p>Tell us about your event and we will plan the perfect look together.</p>
+    <a class="btn btn-light" href="/enquiry#book">Book Your Appointment</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><p class="script">Say hello</p><h2>Contact &amp; Follow Us</h2></div>
+    <%- include('partials/contact-cards') %>
+  </div>
+</section>
+
+<% if (featured.length) { %><script src="/js/gallery.js" defer></script><% } %>
+<%- include('partials/footer') %>

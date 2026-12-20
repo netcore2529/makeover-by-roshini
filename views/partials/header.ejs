@@ -1,0 +1,49 @@
+<%
+  const pageName = (title && title !== site.site_name) ? `${title} | ${site.site_name}` : `${site.site_name} - ${site.tagline}`;
+  const desc = String(metaDescription || site.seo_description || '').slice(0, 160);
+  const absLogo = site.logo.startsWith('http') ? site.logo : baseUrl + site.logo;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BeautySalon', name: site.site_name, description: site.seo_description, url: baseUrl, image: absLogo,
+    telephone: site.phoneDisplay || undefined, email: site.email || undefined, address: site.address || undefined,
+    sameAs: [site.instagramHref, site.facebook_url, site.youtube_url, site.pinterest_url].filter(Boolean)
+  };
+  const navLinks = [['/', 'Home'], ['/enquiry', 'Enquiry'], ['/about', 'About Us'], ['/services', 'Services'], ['/gallery', 'Gallery'], ['/contact', 'Contact Us']];
+%><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageName %></title>
+  <meta name="description" content="<%= desc %>">
+  <meta name="theme-color" content="#fbe9e4">
+  <link rel="canonical" href="<%= baseUrl + (path === '/' ? '' : path) %>">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= pageName %>">
+  <meta property="og:description" content="<%= desc %>">
+  <meta property="og:url" content="<%= baseUrl + path %>">
+  <meta property="og:image" content="<%= site.hero_image.startsWith('http') ? site.hero_image : baseUrl + site.hero_image %>">
+  <link rel="icon" href="<%= site.logo %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (site.announcement_text) { %><div class="announce"><%= site.announcement_text %></div><% } %>
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="/" aria-label="<%= site.site_name %> - home">
+      <img src="<%= site.logo %>" alt="" class="brand-logo">
+      <span class="brand-name"><%= site.site_name %></span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu"><%- icon('menu', 26) %></button>
+    <nav class="nav-menu" id="nav-menu" aria-label="Main menu">
+      <% navLinks.forEach(([href, label]) => { %>
+        <a href="<%= href %>" class="<%= (href === '/' ? path === '/' : path.startsWith(href)) ? 'active' : '' %>"><%= label %></a>
+      <% }) %>
+    </nav>
+  </div>
+</header>
+<main id="main">

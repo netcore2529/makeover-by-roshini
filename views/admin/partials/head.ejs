@@ -1,0 +1,56 @@
+<%
+  const nav = [
+    { group: 'Overview', items: [['/admin', 'Dashboard', 'dashboard', null]] },
+    { group: 'Customers', items: [['/admin/enquiries', 'Enquiries', 'enquiries', 'enquiries']] },
+    { group: 'Website', items: [
+      ['/admin/services', 'Services', 'services', 'services'],
+      ['/admin/photos', 'Photos', 'photos', 'gallery'],
+      ['/admin/categories', 'Photo Categories', 'categories', 'gallery'],
+      ['/admin/settings/business', 'Business & Contact', 'settings-business', 'content'],
+      ['/admin/settings/branding', 'Logo & Banner', 'settings-branding', 'content'],
+      ['/admin/settings/content', 'Page Content', 'settings-content', 'content'],
+      ['/admin/testimonials', 'Testimonials', 'testimonials', 'content'],
+      ['/admin/offers', 'Offers', 'offers', 'content'],
+      ['/admin/settings/chatbot', 'AI Chatbot', 'settings-chatbot', 'content'],
+      ['/admin/faqs', 'Chatbot FAQs', 'faqs', 'content'],
+    ] },
+    { group: 'Admin', items: [
+      ['/admin/users', 'Admin Users', 'users', 'users'],
+      ['/admin/account', 'My Account', 'account', null],
+    ] },
+  ];
+%><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> | Admin - <%= site.site_name %></title>
+  <link rel="icon" href="<%= site.logo %>">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/admin.js" defer></script>
+</head>
+<body class="admin">
+<aside class="side" id="side">
+  <a class="side-brand" href="/admin"><img src="<%= site.logo %>" alt=""><span><%= site.site_name %><small>Admin Dashboard</small></span></a>
+  <nav>
+    <% nav.forEach((g) => { const items = g.items.filter((i) => !i[3] || can(i[3])); if (!items.length) return; %>
+      <p class="side-group"><%= g.group %></p>
+      <% items.forEach((i) => { %><a href="<%= i[0] %>" class="<%= section === i[2] ? 'on' : '' %>"><%= i[1] %></a><% }) %>
+    <% }) %>
+  </nav>
+  <div class="side-user">
+    <strong><%= user.name %></strong>
+    <small><%= user.email %></small>
+    <a href="/" target="_blank" rel="noopener">View website &#8599;</a>
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Log out</button></form>
+  </div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-controls="side">&#9776;</button>
+    <h1><%= title %></h1>
+  </header>
+  <div class="content">
+    <% if (flash) { %><div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div><% } %>

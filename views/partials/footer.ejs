@@ -1,0 +1,72 @@
+</main>
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-about">
+      <a class="brand" href="/" aria-label="<%= site.site_name %>">
+        <img src="<%= site.logo %>" alt="" class="brand-logo" loading="lazy">
+        <span class="brand-name"><%= site.site_name %></span>
+      </a>
+      <p><%= site.footer_description %></p>
+      <div class="social-row">
+        <% if (site.instagramHref) { %><a href="<%= site.instagramHref %>" target="_blank" rel="noopener" aria-label="Instagram"><%- icon('instagram', 20) %></a><% } %>
+        <% if (site.whatsappHref) { %><a href="<%= site.whatsappHref %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- icon('whatsapp', 20) %></a><% } %>
+        <% if (site.facebook_url) { %><a href="<%= site.facebook_url %>" target="_blank" rel="noopener" aria-label="Facebook"><%- icon('facebook', 20) %></a><% } %>
+        <% if (site.youtube_url) { %><a href="<%= site.youtube_url %>" target="_blank" rel="noopener" aria-label="YouTube"><%- icon('youtube', 20) %></a><% } %>
+        <% if (site.pinterest_url) { %><a href="<%= site.pinterest_url %>" target="_blank" rel="noopener" aria-label="Pinterest"><%- icon('pinterest', 20) %></a><% } %>
+      </div>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="/">Home</a></li><li><a href="/enquiry">Enquiry</a></li><li><a href="/about">About Us</a></li>
+        <li><a href="/services">Services</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Services</h3>
+      <ul>
+        <% footerServices.forEach((s) => { %><li><a href="/enquiry?service=<%= s.slug %>#book"><%= s.name %></a></li><% }) %>
+      </ul>
+    </div>
+    <div>
+      <h3>Get in Touch</h3>
+      <ul class="footer-contact">
+        <% if (site.phoneHref) { %><li><%- icon('phone', 18) %><a href="<%= site.phoneHref %>"><%= site.phoneDisplay %></a></li><% } %>
+        <% if (site.whatsappHref) { %><li><%- icon('whatsapp', 18) %><a href="<%= site.whatsappHref %>" target="_blank" rel="noopener">WhatsApp: <%= site.whatsappDisplay %></a></li><% } %>
+        <% if (site.mailHref) { %><li><%- icon('mail', 18) %><a href="<%= site.mailHref %>"><%= site.email %></a></li><% } %>
+        <% if (site.instagramHref) { %><li><%- icon('instagram', 18) %><a href="<%= site.instagramHref %>" target="_blank" rel="noopener">@<%= site.instagramHandle || 'instagram' %></a></li><% } %>
+        <% if (site.address) { %><li><%- icon('pin', 18) %><% if (site.mapsHref) { %><a href="<%= site.mapsHref %>" target="_blank" rel="noopener"><%= site.address %></a><% } else { %><span><%= site.address %></span><% } %></li><% } %>
+        <% if (site.reviewHref) { %><li><%- icon('star', 18) %><a href="<%= site.reviewHref %>" target="_blank" rel="noopener">Google Reviews</a></li><% } %>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom"><div class="container"><%= site.copyright %></div></div>
+</footer>
+
+<% if (site.chatbot_enabled === '1') { %>
+<div id="chat" class="chat" data-name="<%= site.chatbot_name %>" data-greeting="<%= site.chatbot_greeting %>">
+  <button id="chat-toggle" class="chat-toggle" type="button" aria-label="Open chat assistant" aria-expanded="false" aria-controls="chat-panel"><%- icon('chat', 26) %></button>
+  <section id="chat-panel" class="chat-panel" hidden aria-label="Chat assistant">
+    <header class="chat-head">
+      <div><strong><%= site.chatbot_name %></strong><small>Ask about services &amp; booking</small></div>
+      <button id="chat-close" type="button" aria-label="Close chat"><%- icon('close', 20) %></button>
+    </header>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div class="chat-quick" id="chat-quick">
+      <button type="button" data-q="What services do you offer?">Services</button>
+      <button type="button" data-q="How do I book an appointment?">How to book</button>
+      <button type="button" data-q="Where are you located?">Location</button>
+      <button type="button" data-q="How can I contact you?">Contact</button>
+    </div>
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <input id="chat-input" type="text" maxlength="500" placeholder="Type your question..." aria-label="Your message" required>
+      <button type="submit" aria-label="Send message"><%- icon('send', 18) %></button>
+    </form>
+    <% if (site.whatsappHref) { %><a class="chat-wa" href="<%= site.whatsappHref %>?text=<%= encodeURIComponent('Hi ' + site.site_name + ', I would like to know more.') %>" target="_blank" rel="noopener"><%- icon('whatsapp', 16) %> Continue on WhatsApp</a><% } %>
+  </section>
+</div>
+<script src="/js/chat.js" defer></script>
+<% } %>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

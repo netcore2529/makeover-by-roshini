@@ -1,0 +1,11 @@
+<article class="card service reveal">
+  <div class="service-img">
+    <% if (s.image) { %><img src="<%= s.image %>" alt="<%= s.name %>" loading="lazy"><% } else { %><div class="service-ph"><%- icon('sparkle', 44) %></div><% } %>
+  </div>
+  <div class="service-body">
+    <h3><%= s.name %></h3>
+    <p><%= s.description %></p>
+    <% if (s.price_text) { %><p class="price"><%= s.price_text %></p><% } %>
+    <a class="btn btn-primary btn-sm" href="/enquiry?service=<%= encodeURIComponent(s.slug) %>#book">Book Now</a>
+  </div>
+</article>

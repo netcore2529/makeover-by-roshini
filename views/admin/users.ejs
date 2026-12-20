@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<p><a class="btn" href="/admin/users/new">+ Add admin user</a></p>
+<section class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Role</th><th>Can manage</th><th>Last login</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% users.forEach((u) => { %>
+      <tr>
+        <td><strong><%= u.name %></strong><% if (u.id === user.id) { %> <small class="muted">(you)</small><% } %><br><small class="muted"><%= u.email %></small></td>
+        <td><%= (ROLES[u.role] || {}).label || u.role %></td>
+        <td><small><%= u.role === 'owner' ? 'Everything' : (u.permissions || 'nothing').split(',').filter(Boolean).join(', ') || 'nothing' %></small></td>
+        <td><small><%= u.last_login ? util.formatDateTime(u.last_login) : 'Never' %></small></td>
+        <td><span class="badge <%= u.active ? 's-confirmed' : 's-cancelled' %>"><%= u.active ? 'Active' : 'Disabled' %></span><% if (u.locked_until > Date.now()) { %> <span class="badge s-pending">Locked</span><% } %></td>
+        <td class="row-actions">
+          <a class="btn btn-sm" href="/admin/users/<%= u.id %>">Edit</a>
+          <% if (u.locked_until > Date.now()) { %><form method="post" action="/admin/users/<%= u.id %>/unlock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost btn-sm" type="submit">Unlock</button></form><% } %>
+          <% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="Delete <%= u.name %>? They will no longer be able to log in."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form><% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('partials/foot') %>

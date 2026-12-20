@@ -1,0 +1,53 @@
+<%- include('partials/head') %>
+<p class="muted lead"><%= cfg.intro %></p>
+
+<section class="card form">
+  <h2>Add new <%= cfg.singular %></h2>
+  <form method="post" action="/admin/<%= slug %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="fields">
+    <% cfg.fields.forEach((f) => { %>
+      <div class="field <%= f.type === 'textarea' ? 'full' : '' %>">
+        <label><%= f.label %><%= f.required ? ' *' : '' %></label>
+        <% if (f.type === 'textarea') { %><textarea name="<%= f.name %>" rows="3" maxlength="<%= f.max || 500 %>" <%= f.required ? 'required' : '' %>></textarea>
+        <% } else if (f.type === 'rating') { %><select name="<%= f.name %>"><% [5,4,3,2,1].forEach((n) => { %><option value="<%= n %>"><%= n %> star<%= n > 1 ? 's' : '' %></option><% }) %></select>
+        <% } else { %><input type="text" name="<%= f.name %>" maxlength="<%= f.max || 300 %>" placeholder="<%= f.placeholder || '' %>" <%= f.required ? 'required' : '' %>><% } %>
+      </div>
+    <% }) %>
+    </div>
+    <label class="check"><input type="checkbox" name="active" value="1" checked> Show on website</label>
+    <div class="actions"><button class="btn" type="submit">Add <%= cfg.singular %></button></div>
+  </form>
+</section>
+
+<h2 class="mt">Existing (<%= items.length %>)</h2>
+<% if (!items.length) { %><p class="muted">Nothing added yet.</p><% } %>
+<% items.forEach((item, idx) => { %>
+<details class="card item">
+  <summary>
+    <span class="dot <%= item.active ? 'ok' : 'off' %>"></span> <%= cfg.summary(item) %>
+    <small class="muted"><%= item.active ? '' : '(hidden)' %></small>
+  </summary>
+  <form class="form" method="post" action="/admin/<%= slug %>/<%= item.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="fields">
+    <% cfg.fields.forEach((f) => { %>
+      <div class="field <%= f.type === 'textarea' ? 'full' : '' %>">
+        <label><%= f.label %></label>
+        <% if (f.type === 'textarea') { %><textarea name="<%= f.name %>" rows="3" maxlength="<%= f.max || 500 %>"><%= item[f.name] %></textarea>
+        <% } else if (f.type === 'rating') { %><select name="<%= f.name %>"><% [5,4,3,2,1].forEach((n) => { %><option value="<%= n %>" <%= item[f.name] === n ? 'selected' : '' %>><%= n %> star<%= n > 1 ? 's' : '' %></option><% }) %></select>
+        <% } else { %><input type="text" name="<%= f.name %>" value="<%= item[f.name] %>" maxlength="<%= f.max || 300 %>"><% } %>
+      </div>
+    <% }) %>
+    </div>
+    <label class="check"><input type="checkbox" name="active" value="1" <%= item.active ? 'checked' : '' %>> Show on website</label>
+    <div class="actions"><button class="btn btn-sm" type="submit">Save</button></div>
+  </form>
+  <div class="row-actions">
+    <form method="post" action="/admin/<%= slug %>/<%= item.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="up"><button class="btn btn-ghost btn-sm" <%= idx === 0 ? 'disabled' : '' %> type="submit" aria-label="Move up">&uarr; Up</button></form>
+    <form method="post" action="/admin/<%= slug %>/<%= item.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="down"><button class="btn btn-ghost btn-sm" <%= idx === items.length - 1 ? 'disabled' : '' %> type="submit" aria-label="Move down">&darr; Down</button></form>
+    <form method="post" action="/admin/<%= slug %>/<%= item.id %>/delete" data-confirm="Delete this <%= cfg.singular %>? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+  </div>
+</details>
+<% }) %>
+<%- include('partials/foot') %>
